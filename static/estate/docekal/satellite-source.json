@@ -1,0 +1,57 @@
+{
+  "scene_id": "S2B_33UWQ_20250921_1_L2A",
+  "product": "S2B_MSIL2A_20250921T100029_N0511_R122_T33UWQ_20250921T135752.SAFE",
+  "platform": "Copernicus Sentinel-2B",
+  "instrument": "MSI",
+  "acquired_utc": "2025-09-21T10:07:03.852000Z",
+  "ground_resolution_m": 10,
+  "attribution": "Contains modified Copernicus Sentinel data 2025",
+  "licence": "https://ewds.climate.copernicus.eu/licences/ec-sentinel",
+  "stac_url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_33UWQ_20250921_1_L2A",
+  "true_colour_source": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/U/WQ/2025/9/S2B_33UWQ_20250921_1_L2A/TCI.tif",
+  "scene_classification_source": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/U/WQ/2025/9/S2B_33UWQ_20250921_1_L2A/SCL.tif",
+  "crop_scl_histogram": {
+    "4": 565473,
+    "5": 124044,
+    "6": 17637
+  },
+  "processing": "Výřez místní scény v přirozených barvách, reprojekce a komprese WebP.",
+  "bbox": [
+    15.153,
+    49.127,
+    15.296,
+    49.188
+  ],
+  "coordinates": [
+    [
+      15.153,
+      49.188
+    ],
+    [
+      15.296,
+      49.188
+    ],
+    [
+      15.296,
+      49.127
+    ],
+    [
+      15.153,
+      49.127
+    ]
+  ],
+  "images": {
+    "hero": {
+      "filename": "satellite-hero.webp",
+      "crs": "EPSG:4326",
+      "width": 1043,
+      "height": 678
+    },
+    "map": {
+      "filename": "satellite-map.webp",
+      "crs": "EPSG:3857",
+      "width": 1043,
+      "height": 678
+    }
+  }
+}

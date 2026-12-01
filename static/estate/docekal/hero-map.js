@@ -18,6 +18,67 @@
   let suppressClick = false;
   let hover = null;
 
+  const layerButtons = [...panel.querySelectorAll("[data-hero-layer]")];
+  const satellite = map.querySelector(".hero-map-satellite");
+  const source = panel.querySelector("[data-hero-layer-source]");
+  const message = panel.querySelector("[data-hero-layer-message]");
+  const tour = panel.closest("[data-tour]");
+  const mapLinks = [
+    panel.querySelector(".hero-map-open"),
+    ...[...tour.querySelectorAll("template[data-tour-slide]")].map(slide =>
+      slide.content.querySelector(".tour-link")),
+  ];
+  let satelliteReady = false;
+  let requestedLayer = "topographic";
+
+  function layerUrl(href, layer) {
+    const url = new URL(href, document.baseURI);
+    if (layer === "satellite") url.searchParams.set("podklad", "snimky");
+    else url.searchParams.delete("podklad");
+    return url;
+  }
+
+  function chooseLayer(layer, updateUrl = false) {
+    requestedLayer = layer;
+    for (const button of layerButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.heroLayer === layer));
+    }
+    const showSatellite = layer === "satellite" && satelliteReady;
+    map.dataset.basemap = showSatellite ? "satellite" : "topographic";
+    source.hidden = !showSatellite;
+    message.textContent = layer === "satellite" && !satelliteReady ? "Načítání satelitního snímku…" : "";
+    if (layer === "satellite" && !satellite.hasAttribute("href")) {
+      satellite.setAttribute("href", satellite.dataset.src);
+    }
+    if (updateUrl) {
+      const url = layerUrl(location.href, layer);
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }
+    for (const link of [...mapLinks, tour.querySelector("[data-tour-body] .tour-link")]) {
+      if (link) link.href = layerUrl(link.href, layer).href;
+    }
+  }
+
+  satellite.addEventListener("load", () => {
+    satelliteReady = true;
+    chooseLayer(requestedLayer);
+  });
+  satellite.addEventListener("error", () => {
+    satelliteReady = false;
+    satellite.removeAttribute("href");
+    if (requestedLayer !== "satellite") return;
+    chooseLayer("topographic", true);
+    message.textContent = "Satelitní snímek se nepodařilo načíst. Zkuste přepnout podklad znovu.";
+  });
+  for (const button of layerButtons) {
+    button.addEventListener("click", () => chooseLayer(button.dataset.heroLayer, true));
+  }
+  function restoreLayer() {
+    chooseLayer(new URL(location.href).searchParams.get("podklad") === "snimky" ? "satellite" : "topographic");
+  }
+  restoreLayer();
+  window.addEventListener("popstate", restoreLayer);
+
   const pins = [...map.querySelectorAll("[data-map-pin]")].map(anchor => {
     const point = anchor.transform.baseVal.consolidate().matrix;
     const symbol = anchor.querySelector("[data-map-symbol]");
@@ -236,7 +297,7 @@
     next.focus({preventScroll: true});
   });
   draw(full);
-  const controls = panel.querySelector(".hero-map-controls");
+  const controls = panel.querySelector(".hero-map-tools");
   if (controls) controls.hidden = false;
   if ("ResizeObserver" in window) new ResizeObserver(placeSymbols).observe(map);
   else window.addEventListener("resize", placeSymbols);

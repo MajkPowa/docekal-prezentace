@@ -74,11 +74,23 @@
     
 <div class="hero-atlas" data-tour-plan>
   <div class="hero-map-frame">
-    <svg class="hero-map-view" data-hero-map viewBox="556 34 923 591" preserveAspectRatio="xMidYMid meet" role="group" tabindex="0" aria-label="Mapa Dočekala. Vyberte parcelu nebo stavbu pro otevření detailu.">
+    <div class="hero-map-tools" hidden>
+      <div class="hero-map-layers" role="group" aria-label="Mapový podklad">
+        <button type="button" data-hero-layer="topographic" aria-controls="hero-atlas-map" aria-pressed="true">Topografická</button>
+        <button type="button" data-hero-layer="satellite" aria-controls="hero-atlas-map" aria-pressed="false">Satelitní</button>
+      </div>
+      <div class="hero-map-controls" role="group" aria-label="Měřítko mapy">
+        <button type="button" data-map-zoom="in" aria-label="Přiblížit mapu" title="Přiblížit mapu">+</button>
+        <button type="button" data-map-zoom="out" aria-label="Oddálit mapu" title="Oddálit mapu">−</button>
+        <button type="button" data-map-zoom="reset" aria-label="Zobrazit celé území" title="Zobrazit celé území"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
+    <svg id="hero-atlas-map" class="hero-map-view" data-hero-map data-basemap="topographic" viewBox="556 34 923 591" preserveAspectRatio="xMidYMid meet" role="group" tabindex="0" aria-label="Mapa Dočekala. Vyberte parcelu nebo stavbu pro otevření detailu.">
       <defs>
         <symbol id="hero-house" viewBox="0 0 16 16"><path d="M1.5 7.7 8 2.2l6.5 5.5M3.3 6.7v6.8h9.4V6.7M7 13v-4h2.3v4" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </defs>
     <image class="hero-map-paper" href="/docekal-prezentace/static/estate/docekal/tour-basemap.webp" width="1560" height="720" x="0" y="0" aria-hidden="true"/>
+    <image class="hero-map-satellite" data-src="/docekal-prezentace/static/estate/docekal/satellite-hero.webp" x="511.463646" y="0.6" width="1010.009703" height="658.8" preserveAspectRatio="none" aria-hidden="true"/>
     <g class="hero-map-parcels">
       
       <a class="hero-map-parcel" data-map-feature="parcel" data-map-id="5f348bca-6ad1-4e9c-a46d-dbc1597a5cb6" data-map-name="Parcela 250/38 · Horní Meziříčko · hranice 2025" data-map-period="historical" data-map-state="available" data-map-x="1197.651" data-map-y="266.544" href="/docekal-prezentace/parcely/5f348bca-6ad1-4e9c-a46d-dbc1597a5cb6/" aria-label="Parcela 250/38, Horní Meziříčko, Dostupné, hranice ke dni posudku 2025">
@@ -2158,12 +2170,9 @@
       
     </g>
     </svg>
-    <div class="hero-map-controls" aria-label="Měřítko mapy" hidden>
-      <button type="button" data-map-zoom="in" aria-label="Přiblížit mapu" title="Přiblížit mapu">+</button>
-      <button type="button" data-map-zoom="out" aria-label="Oddálit mapu" title="Oddálit mapu">−</button>
-      <button type="button" data-map-zoom="reset" aria-label="Zobrazit celé území" title="Zobrazit celé území"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-    </div>
   </div>
+  <p class="hero-layer-message" role="status" data-hero-layer-message></p>
+  <p class="hero-layer-source" data-hero-layer-source hidden>Sentinel-2B · 21. 9. 2025 · 10 m/pixel. Contains modified Copernicus Sentinel data 2025.</p>
   <div class="hero-map-strip">
     <div class="hero-map-key" aria-label="Legenda mapy" data-tour-key>
       <span class="tour-key-entry"><i class="tour-chip available"></i>Dostupné</span>

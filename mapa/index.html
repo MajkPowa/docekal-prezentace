@@ -56,6 +56,7 @@
     <p>Vyberte parcelu nebo stavební celek v mapě či seznamu a otevřete jeho ocenění a dokumentaci.</p>
   </header>
   <form method="get" class="dm-filters" aria-label="Filtry mapy">
+    <input type="hidden" name="podklad" value="snimky" disabled>
     
     <label>Vyhledávání<input type="search" name="q" value="" placeholder="Číslo parcely nebo název"></label>
     <label>Katastrální území<select name="lokalita"><option value="">Všechna území</option><option>Horní Meziříčko</option><option>Malý Jeníkov</option><option>Olšany u Dačic</option><option>Strmilov</option><option>Velký Jeníkov</option></select></label>
@@ -71,10 +72,19 @@
     <section class="dm-map-column" aria-label="Mapa parcel a stavebních celků">
       <div class="dm-map-wrap">
         <div class="dm-map-stage" >
-        <div id="docekal-map" role="region" tabindex="0" aria-label="Interaktivní mapa projektu" data-basemap="/docekal-prezentace/static/estate/docekal/map-context.json" data-map-styles="/docekal-prezentace/static/estate/catalog/vendor/maplibre-gl.css"></div>
+        <div class="dm-basemap-bar" hidden>
+          <div class="dm-basemap-switch" role="group" aria-label="Mapový podklad">
+            <button type="button" data-dm-basemap="topo" aria-controls="docekal-map" aria-pressed="true">Topografická</button>
+            <button type="button" data-dm-basemap="imagery" aria-controls="docekal-map" aria-pressed="false">Satelitní</button>
+          </div>
+          <span class="dm-imagery-status" role="status"></span>
+        </div>
+        <div class="dm-map-canvas">
+        <div id="docekal-map" role="region" tabindex="0" aria-label="Interaktivní mapa projektu" data-active-basemap="topo" data-satellite-image="/docekal-prezentace/static/estate/docekal/satellite-map.webp" data-basemap="/docekal-prezentace/static/estate/docekal/map-context.json" data-map-styles="/docekal-prezentace/static/estate/catalog/vendor/maplibre-gl.css"></div>
         <p id="dm-state" class="dm-state" role="status">Načítá se mapa projektu.</p>
         <noscript><p class="dm-noscript">Mapa potřebuje JavaScript. Detail každé položky otevřete ze seznamu.</p></noscript>
         <button type="button" class="dm-extent" hidden>Celý výběr</button>
+        </div>
         </div>
         <p class="dm-location-missing" hidden>Pro vybranou položku není doložena poloha v mapě.</p>
       <section id="dm-detail" class="dm-detail" tabindex="-1" aria-live="polite" hidden>
@@ -88,6 +98,7 @@
       </section>
       </div>
       <p class="dm-attribution">Podklad a hranice z Dočekal Atlasu · ČÚZK, INSPIRE, 26. 10. 2026. Historické hranice · <a href="https://services.cuzk.gov.cz/vfr/">ČÚZK, archiv RÚIAN</a>, září a říjen 2025. <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" rel="noopener">CC BY 4.0</a></p>
+      <p class="dm-attribution dm-image-credit" hidden>Družicový snímek Sentinel-2B z 21. 9. 2025, rozlišení 10 m/pixel. Contains modified Copernicus Sentinel data 2025.<span data-ortho-credit hidden> Letecký detail · Ortofoto ČR © Zeměměřický úřad. <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" rel="noopener">CC BY 4.0</a></span></p>
     </section>
     <section class="dm-list-column" aria-label="Seznam položek projektu">
       <header><h2>Seznam položek</h2><p>393 parcel · 6 stavebních celků</p></header>

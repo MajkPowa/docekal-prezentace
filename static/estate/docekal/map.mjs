@@ -5,6 +5,9 @@ const stage = root.closest(".dm-map-stage");
 const missingLocation = document.querySelector(".dm-location-missing");
 const fitButton = document.querySelector(".dm-extent");
 const clearButton = detail.querySelector("[data-clear]");
+const basemapBar = document.querySelector(".dm-basemap-bar");
+const imageryStatus = basemapBar.querySelector(".dm-imagery-status");
+const imageCredit = document.querySelector(".dm-image-credit");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const digits = new Intl.NumberFormat("cs-CZ", {maximumFractionDigits: 2});
 const theme = getComputedStyle(root);
@@ -21,6 +24,92 @@ const collection = features => ({type:"FeatureCollection", features});
 const baseColors = {grass:"#ebe3d5",forest:"#d7ccbd",water:"#c3d0df",road:"#fffcf6",footprint:"#bfb5aa"};
 let map, library, ready = false;
 let rows, records;
+const imageBounds = [15.153,49.127,15.296,49.188];
+const imageCorners = [[15.153,49.188],[15.296,49.188],[15.296,49.127],[15.153,49.127]];
+const orthoTiles = "https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=0&SRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&STYLES=";
+const orthoZoom = 15;
+let requestedBasemap = new URLSearchParams(location.search).get("podklad") === "snimky" ? "imagery" : "topo";
+let satelliteReady = false, orthoReady = false, orthoFailed = false;
+
+function layerLinks() {
+  const imagery = requestedBasemap === "imagery";
+  const field = document.querySelector('.dm-filters [name="podklad"]');
+  field.value = "snimky";
+  field.disabled = !imagery;
+  for (const link of document.querySelectorAll(".dm-legend a, .dm-pager a, .dm-reset, .dm-list [data-row]")) {
+    const url = new URL(link.href);
+    if (imagery) url.searchParams.set("podklad","snimky");
+    else url.searchParams.delete("podklad");
+    link.href = url.href;
+  }
+}
+
+function updateOrtho() {
+  const imagery = root.dataset.activeBasemap === "imagery";
+  const bounds = map.getBounds();
+  const intersects = bounds.getEast() >= imageBounds[0] && bounds.getWest() <= imageBounds[2]
+    && bounds.getNorth() >= imageBounds[1] && bounds.getSouth() <= imageBounds[3];
+  const detailed = imagery && intersects && map.getZoom() >= orthoZoom;
+  if (detailed && !orthoFailed && !map.getSource("ortho-detail")) {
+    map.addSource("ortho-detail", {type:"raster",tiles:[orthoTiles],bounds:imageBounds,
+      minzoom:orthoZoom, maxzoom:20, tileSize:256});
+    map.addLayer({id:"ortho-detail",type:"raster",source:"ortho-detail",minzoom:orthoZoom,
+      paint:{"raster-fade-duration":0}}, "boundaries");
+  }
+  if (map.getLayer("ortho-detail")) {
+    map.setLayoutProperty("ortho-detail","visibility",detailed && !orthoFailed ? "visible" : "none");
+  }
+  const showingOrtho = detailed && orthoReady && !orthoFailed;
+  imageCredit.querySelector("[data-ortho-credit]").hidden = !showingOrtho;
+  root.dataset.activeImageSource = imagery && intersects ? (showingOrtho ? "ortho" : "satellite") : "";
+  if (imagery) {
+    imageryStatus.textContent = !intersects ? "Mimo rozsah družicového snímku. Zobrazen je topografický podklad."
+      : !detailed ? "Družicový snímek Sentinel-2"
+      : orthoFailed ? "Letecký detail je nedostupný. Zobrazen je družicový snímek Sentinel-2."
+      : showingOrtho ? "Letecký detail ČÚZK" : "Načítá se letecký detail ČÚZK.";
+  }
+}
+
+function showBasemap() {
+  const imagery = requestedBasemap === "imagery" && satelliteReady;
+  root.dataset.activeBasemap = imagery ? "imagery" : "topo";
+  for (const button of basemapBar.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.dmBasemap === root.dataset.activeBasemap));
+  }
+  if (map.getLayer("satellite")) map.setLayoutProperty("satellite","visibility",imagery ? "visible" : "none");
+  map.setPaintProperty("areas","fill-opacity", imagery ? .18 : .66);
+  const outline = imagery ? ["match",["get","status"],"available","#c5eafb","reserved","#ffd591","sold","#e6dce5","#faf6ed"] : strokeColor;
+  for (const layer of ["edges","historical-edges"]) map.setPaintProperty(layer,"line-color",outline);
+  map.setPaintProperty("selection","line-color",imagery ? "#ff8c56" : "#af391e");
+  map.setPaintProperty("hover","line-color",imagery ? "#fff6dc" : "#293956");
+  imageCredit.hidden = !imagery;
+  imageryStatus.textContent = requestedBasemap === "imagery" && !satelliteReady ? "Načítá se družicový snímek." : "";
+  updateOrtho();
+}
+
+function selectBasemap(mode, share = false) {
+  requestedBasemap = mode;
+  if (share) {
+    const url = new URL(location.href);
+    if (mode === "imagery") url.searchParams.set("podklad","snimky");
+    else url.searchParams.delete("podklad");
+    history.replaceState(history.state,"",url);
+  }
+  layerLinks();
+  if (!ready) return;
+  if (mode === "imagery" && !map.getSource("satellite")) {
+    map.addSource("satellite", {type:"image", url:root.dataset.satelliteImage, coordinates:imageCorners});
+    map.addLayer({id:"satellite",type:"raster",source:"satellite",layout:{visibility:"none"},
+      paint:{"raster-fade-duration":0}}, "boundaries");
+  }
+  if (mode === "topo" && orthoFailed) {
+    if (map.getLayer("ortho-detail")) map.removeLayer("ortho-detail");
+    if (map.getSource("ortho-detail")) map.removeSource("ortho-detail");
+    orthoFailed = false;
+    orthoReady = false;
+  }
+  showBasemap();
+}
 
 function readRecords() {
   if (records) return;
@@ -198,12 +287,40 @@ async function initialize() {
     map.touchZoomRotate.disableRotation();
     map.addControl(new library.NavigationControl({showCompass:false}),"top-right");
     map.addControl(new library.ScaleControl({unit:"metric"}),"bottom-left");
-    map.on("error", () => {state.textContent = "Část mapy se nepodařilo načíst. Položky lze otevřít v seznamu.";});
+    map.on("error", event => {
+      if (event.sourceId === "satellite") {
+        satelliteReady = false;
+        if (map.getLayer("satellite")) map.removeLayer("satellite");
+        if (map.getSource("satellite")) map.removeSource("satellite");
+        if (requestedBasemap === "imagery") {
+          selectBasemap("topo", true);
+          imageryStatus.textContent = "Družicový snímek se nepodařilo načíst. Zobrazen je topografický podklad.";
+        }
+      } else if (event.sourceId === "ortho-detail") {
+        orthoFailed = true;
+        updateOrtho();
+      } else {
+        state.textContent = "Část mapy se nepodařilo načíst. Položky lze otevřít v seznamu.";
+      }
+    });
     map.once("load", async () => {
       ready = true; fitButton.hidden = false;
+      basemapBar.hidden = false;
       state.textContent = "";
+      map.on("sourcedata", event => {
+        if (event.sourceId === "satellite" && event.sourceDataType === "metadata" && !satelliteReady) {
+          satelliteReady = true;
+          showBasemap();
+        }
+        if (event.sourceId === "ortho-detail" && event.tile?.state === "loaded" && !orthoReady) {
+          orthoReady = true;
+          updateOrtho();
+        }
+      });
+      map.on("moveend", updateOrtho);
       fit(rows,false,false);
       select(selectedId());
+      selectBasemap(requestedBasemap);
       map.on("click", event => {
         const hits = map.queryRenderedFeatures(event.point,{layers:["pins","areas"]});
         if (hits.length) select(hits[0].properties.id,true,true);
@@ -230,6 +347,10 @@ async function initialize() {
 }
 
 fitButton.addEventListener("click", () => fit(rows));
+basemapBar.addEventListener("click", event => {
+  const button = event.target.closest("[data-dm-basemap]");
+  if (button) selectBasemap(button.dataset.dmBasemap,true);
+});
 clearButton.hidden = false;
 clearButton.addEventListener("click", () => {
   const prior = selectedId();
@@ -245,10 +366,12 @@ document.querySelector(".dm-list").addEventListener("click", event => {
   if (matchMedia("(max-width:700px)").matches) root.closest(".dm-map-wrap").scrollIntoView({block:"start"});
 });
 window.addEventListener("popstate", () => {
+  selectBasemap(new URLSearchParams(location.search).get("podklad") === "snimky" ? "imagery" : "topo");
   const id = selectedId();
   select(id);
   if (!id) fit(rows, false, false);
 });
+layerLinks();
 select(selectedId(),false,false);
 if ("IntersectionObserver" in window) {
   // A thin strip of the map below the filters is too small to interact with.
