@@ -11,26 +11,13 @@
   const body = root.querySelector("[data-tour-body]");
   const photo = root.querySelector("[data-tour-photo]");
   const key = root.querySelector("[data-tour-key]");
-  const mode = root.querySelector("[data-tour-mode]");
   const plan = root.querySelector("[data-tour-plan]");
-  const modes = mode ? [...mode.querySelectorAll("[data-tour-view]")] : [];
   const stopKeys = ["", ...slides.map(slide => {
     const href = slide.content.querySelector(".tour-primary").getAttribute("href");
     return new URL(href, document.baseURI).pathname.split("/").filter(Boolean).pop();
   })];
   const length = stopKeys.length;
   let index = 0;
-  let planar = false;
-
-  function displayMode() {
-    const showPlan = index === 0 && planar && Boolean(plan);
-    if (mode) mode.hidden = index !== 0;
-    if (plan) plan.hidden = !showPlan;
-    if (key) key.hidden = !showPlan;
-    root.classList.toggle("tour-on-plan", showPlan);
-    modes.forEach(button => button.setAttribute("aria-pressed",
-      String((button.dataset.tourView === "plan") === showPlan)));
-  }
 
   function display(next, focusTitle = false) {
     index = (next + length) % length;
@@ -44,7 +31,9 @@
       body.append(fragment.querySelector(".tour-copy"));
     }
     root.classList.toggle("tour-on-stop", !onMap);
-    displayMode();
+    if (plan) plan.hidden = !onMap;
+    if (key) key.hidden = !onMap;
+    root.classList.toggle("tour-on-plan", onMap && Boolean(plan));
     body.hidden = onMap;
     intro.hidden = !onMap;
     select.value = String(index);
@@ -56,8 +45,9 @@
     const url = new URL(location.href);
     if (index) url.searchParams.set("zastavka", stopKeys[index]);
     else url.searchParams.delete("zastavka");
-    if (index || !planar) url.searchParams.delete("zobrazeni");
-    else url.searchParams.set("zobrazeni", "pudorys");
+    // The full-project map now opens at the root URL. Previously shared
+    // ?zobrazeni=pudorys links still open the same map.
+    url.searchParams.delete("zobrazeni");
     if (url.href !== location.href) history.pushState(history.state, "", url);
   }
 
@@ -65,7 +55,6 @@
     const url = new URL(location.href);
     const key = url.searchParams.get("zastavka");
     const next = stopKeys.indexOf(key);
-    planar = Boolean(plan && url.searchParams.get("zobrazeni") === "pudorys");
     display(Math.max(0, next));
     if (key !== null && next <= 0) {
       url.searchParams.delete("zastavka");
@@ -75,10 +64,6 @@
 
   nav.hidden = false;
   restore();
-  modes.forEach(button => button.addEventListener("click", () => {
-    planar = button.dataset.tourView === "plan";
-    choose(0);
-  }));
   window.addEventListener("popstate", restore);
   select.addEventListener("change", () => choose(Number(select.value)));
   nav.querySelector("[data-tour-prev]").addEventListener("click", () => choose(index - 1));
