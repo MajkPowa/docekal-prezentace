@@ -1,0 +1,194 @@
+/* Atlas chapter openings and working surfaces. The terrain is a visual index;
+   the original property photographs, plans and geographical map remain separate. */
+.dc-shell, .dm-shell, .catalog-shell {
+  --atlas-night: #111a2a;
+  --atlas-cream: #faf6ed;
+  --atlas-light-ink: #e8e4de;
+  --atlas-accent: #ff865d;
+  --atlas-rule: #ccc5b8;
+  --atlas-inset: clamp(1.35rem, 3.4vw, 3.65rem);
+  --interior-atlas-image: url("luminous-relief.webp");
+}
+.dc-shell > .dc-intro, .dm-shell > .dm-header, .catalog-shell > .project-heading,
+.dc-shell > .dc-detail-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #293246;
+  border-radius: .45rem;
+  background-color: var(--atlas-night);
+  color: var(--atlas-cream);
+}
+.dc-shell > .dc-intro, .dm-shell > .dm-header, .catalog-shell > .project-heading {
+  display: grid;
+  align-content: center;
+  min-height: clamp(14.5rem, 19.5vw, 20.25rem);
+  padding: clamp(1.65rem, 3.4vw, 3.25rem) var(--atlas-inset);
+  margin: clamp(1rem, 2.2vw, 2rem) 0 clamp(1.15rem, 2vw, 1.8rem);
+}
+.dc-shell > .dc-intro::before, .dm-shell > .dm-header::before,
+.catalog-shell > .project-heading::before, .dc-shell > .dc-detail-head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, #111a2a 4%, #111a2aef 27%, #111a2a99 57%, #111a2a15 79%),
+    var(--interior-atlas-image);
+  background-size: cover;
+  background-position: center, var(--atlas-crop, 64% 58%);
+}
+.dc-shell > .dc-intro::after, .dm-shell > .dm-header::after, .catalog-shell > .project-heading::after {
+  content: "";
+  width: 3.5rem;
+  height: 2px;
+  position: absolute;
+  inset: auto auto 0 var(--atlas-inset);
+  background: var(--atlas-accent);
+  box-shadow: 0 0 16px #ff74457d;
+}
+.dc-shell > .dc-intro > h1, .dc-shell .dc-detail-head h1,
+.dm-shell .dm-header h1, .catalog-shell .project-heading h1 {
+  margin: 0;
+  color: var(--atlas-cream);
+  font-size: clamp(2.6rem, 4.65vw, 4.9rem);
+  line-height: 1.025;
+  letter-spacing: -.05em;
+  font-weight: 580;
+  max-width: 20ch;
+  overflow-wrap: anywhere;
+}
+.dc-shell > .dc-intro .dc-lead, .dc-shell .dc-detail-head .dc-lead,
+.dm-shell .dm-header > p, .catalog-shell .project-heading > p:not(.eyebrow) {
+  max-width: min(60%, 58ch);
+  margin: .85rem 0 0;
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
+  line-height: 1.55;
+  color: var(--atlas-light-ink);
+}
+.dc-shell > .dc-intro .crumbs, .dm-shell > .dm-header nav,
+.catalog-shell > .project-heading .eyebrow, .dc-detail-head header .dc-place,
+.dc-shell > .dc-intro .dc-place {
+  margin: 0 0 clamp(.8rem, 1.8vw, 1.45rem);
+  color: #ddd4c9;
+}
+.dc-shell > .dc-intro .crumbs a, .dm-shell > .dm-header nav a {
+  color: var(--atlas-cream);
+}
+.catalog-shell .project-heading .rule { background-color: var(--atlas-accent); }
+.dc-shell > .crumbs, .catalog-shell > .breadcrumb-line {
+  margin: 0;
+  padding-block: 1.2rem .65rem;
+}
+.catalog-shell > .breadcrumb-line + .project-heading,
+.dc-shell > .crumbs + .dc-intro { margin-top: .5rem; }
+.dc-shell > .dc-detail-head {
+  padding: clamp(1.2rem, 2.7vw, 2.4rem);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  --atlas-crop: 45% 45%;
+}
+.dc-shell > .dc-without-cover { grid-template-columns: minmax(0, 1fr); min-height: 13rem; }
+.dc-detail-head > header { padding-inline-start: clamp(0rem, 1.4vw, 1.2rem); }
+.dc-shell .dc-detail-head .dc-lead { max-width: 57ch; }
+.dc-shell .dc-detail-head .dc-feature-frame {
+  border-radius: .2rem;
+  border: 1px solid #ffffff3b;
+}
+.dc-detail-head .dc-feature-image figcaption { color: #e9e3da; padding-bottom: 0; }
+.dc-detail-head .dc-status, .dc-shell > .dc-group-intro .dc-status {
+  color: var(--atlas-cream);
+  background: #111a2add;
+  border: 1px solid #7f8794;
+  border-radius: 2px;
+  padding: .13rem .5rem;
+}
+.dc-shell .dc-detail-grid { margin-top: clamp(1.6rem, 3.5vw, 3.5rem); }
+.dc-detail .dc-value {
+  background: #f3ede3;
+  border: 1px solid var(--atlas-rule);
+  border-top: 3px solid var(--drf-accent-ink);
+  border-radius: .3rem;
+}
+.dc-value .dc-amount { display: block; letter-spacing: -.045em; }
+.dc-shell .dc-section { border-top-color: var(--atlas-rule); }
+.dc-shell .dc-card, .catalog-shell .gallery-entry { border-radius: .35rem; }
+.dc-shell .dc-card { border-color: #d3ccbf; }
+.dc-card .dc-card-price { border-top-color: var(--atlas-rule); }
+.dc-card .dc-card-price > .icon { color: var(--drf-accent-ink); }
+.dc-shell .dc-results-head h2 span, .catalog-shell .results-strip h2 span {
+  border: 0;
+  border-inline-start: 2px solid #c76540;
+  padding: 0 .45rem;
+  color: var(--drf-accent-ink);
+  border-radius: 0;
+  font-weight: 700;
+  line-height: 1.18;
+}
+.dc-shell .dc-filter, .dm-shell .dm-filters, .catalog-shell > .inline-filters {
+  background: #f4efe6;
+  border: 1px solid var(--atlas-rule);
+  border-top: 2px solid #414a59;
+  border-radius: .25rem;
+  padding: clamp(1rem, 1.85vw, 1.65rem);
+}
+.dc-filter .cat-field, .inline-filters .cat-field, .dm-filters > label { color: #394257; }
+.dc-filter .cat-field > :is(input, select), .inline-filters .cat-field > select,
+.dm-shell .dm-filters :is(input, select) { border-radius: .2rem; }
+.dm-shell { padding-block-start: 0; }
+.dm-shell > .dm-header { --atlas-crop: 68% 68%; min-height: 11.5rem; }
+.dm-shell > .dm-header h1 { font-size: clamp(2.35rem, 4.25vw, 4.3rem); }
+.dm-shell .dm-legend { row-gap: .5rem; }
+.dm-shell .dm-chip {
+  border-color: var(--atlas-rule);
+  border-radius: .25rem;
+  font-weight: 550;
+}
+.dm-shell .dm-chip.is-active {
+  background-color: var(--drf-ink);
+  color: var(--atlas-cream);
+  outline: 0;
+  border-color: var(--drf-ink);
+}
+.dm-shell .dm-chip.is-active span { color: var(--atlas-cream); }
+.dm-shell .dm-chip.is-active .dm-dot, .dc-detail-head .dc-status::before,
+.dc-group-intro .dc-status::before { box-shadow: 0 0 0 1px #e2d7c6; }
+.dm-shell .dm-map-wrap, .dm-shell .dm-list-column { border-radius: .3rem; }
+.dm-shell .dm-list-column > header {
+  background-color: var(--atlas-night);
+  color: var(--atlas-cream);
+  border-top: 2px solid var(--atlas-accent);
+  padding-block: 1rem;
+}
+.dm-shell .dm-list-column > header p { color: #ddd7ce; }
+.dm-shell .dm-unmapped:not([hidden]) { padding-block: .65rem; }
+.dm-shell .dm-list [aria-current="true"] { box-shadow: inset 3px 0 var(--drf-accent-ink); }
+.dm-shell .dm-attribution { margin-block-start: .65rem; }
+.catalog-shell > .project-heading { --atlas-crop: 62% 72%; }
+@media (min-width: 1160px) {
+  .dc-shell .dc-filter { grid-template-columns: minmax(12rem, 1.4fr) repeat(4, minmax(7.5rem, 1fr)) auto; }
+}
+@media (max-width: 760px) {
+  .dc-shell > .dc-intro, .dm-shell > .dm-header, .catalog-shell > .project-heading {
+    min-height: 12.5rem;
+    padding-block: 1.35rem;
+  }
+  .dc-shell > .dc-intro::before, .dm-shell > .dm-header::before,
+  .catalog-shell > .project-heading::before, .dc-shell > .dc-detail-head::before {
+    background-image:
+      linear-gradient(90deg, #111a2af2 4%, #111a2ac9 46%, #111a2a93 85%),
+      var(--interior-atlas-image);
+  }
+  .dc-shell > .dc-intro .dc-lead, .dm-shell .dm-header > p,
+  .catalog-shell .project-heading > p:not(.eyebrow) { max-width: 54ch; }
+  .dc-shell > .dc-detail-head { grid-template-columns: 1fr; gap: 1.2rem; }
+  .dc-detail-head > header { padding: 0; }
+  .dm-shell > .dm-header { min-height: 10.5rem; }
+}
+@media (forced-colors: active) {
+  .dc-shell > .dc-intro, .dm-shell > .dm-header, .catalog-shell > .project-heading,
+  .dc-shell > .dc-detail-head, .dm-shell .dm-chip.is-active { border-color: CanvasText; }
+  .dc-shell > .dc-intro::before, .dm-shell > .dm-header::before,
+  .catalog-shell > .project-heading::before, .dc-shell > .dc-detail-head::before { background: none; }
+}

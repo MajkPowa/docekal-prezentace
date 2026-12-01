@@ -1,0 +1,15 @@
+.pages-share-dialog {
+  color: var(--drf-ink);
+  background: var(--drf-bg, #fffaf3);
+  border: 1px solid var(--drf-border);
+  border-radius: 12px;
+  padding: clamp(24px, 4vw, 42px);
+  width: min(94vw, 480px);
+  margin: auto;
+}
+.pages-share-dialog::backdrop { background: rgb(14 22 42 / 67%); }
+.pages-share-dialog h2 { margin: 0 0 18px; }
+.pages-share-dialog label { display: block; margin-bottom: 6px; }
+.pages-share-dialog input { width: 100%; padding: 10px 12px; font: inherit; }
+.pages-share-dialog .actions { margin: 18px 0 0; flex-wrap: wrap; }
+.pages-share-dialog [role=status]:not(:empty) { margin-top: 12px; }
