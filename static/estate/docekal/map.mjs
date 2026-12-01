@@ -1,6 +1,8 @@
 const root = document.getElementById("docekal-map");
 const state = document.getElementById("dm-state");
 const detail = document.getElementById("dm-detail");
+const stage = root.closest(".dm-map-stage");
+const missingLocation = document.querySelector(".dm-location-missing");
 const fitButton = document.querySelector(".dm-extent");
 const clearButton = detail.querySelector("[data-clear]");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -27,7 +29,7 @@ function readRecords() {
 }
 
 function feature(row, geometry) {
-  return {type:"Feature", geometry, properties:{id:row.id, status:row.status, kind:row.kind}};
+  return {type:"Feature", geometry, properties:{id:row.id, status:row.status, kind:row.kind, period:row.geometry_period}};
 }
 
 function style() {
@@ -42,11 +44,14 @@ function style() {
     {id:"boundaries", type:"line", source:"background", filter:["==",["get","layer"],"boundary"],
       paint:{"line-color":"#8a8590","line-width":1,"line-dasharray":[4,3]}},
     {id:"areas",type:"fill",source:"areas",paint:{"fill-color":statusColor,"fill-opacity":.66}},
-    {id:"edges",type:"line",source:"areas",paint:{"line-color":strokeColor,"line-width":1.5}},
+    {id:"edges",type:"line",source:"areas",filter:["!=",["get","period"],"historical"],
+      paint:{"line-color":strokeColor,"line-width":1.5}},
+    {id:"historical-edges",type:"line",source:"areas",filter:["==",["get","period"],"historical"],
+      paint:{"line-color":strokeColor,"line-width":1.75,"line-dasharray":[3,2]}},
     {id:"hover",type:"line",source:"areas",filter:["==",["get","id"],""],
       paint:{"line-color":"#293956","line-width":2.5}},
     {id:"selection",type:"line",source:"areas",filter:["==",["get","id"],""],
-      paint:{"line-color":"#19253d","line-width":4,"line-dasharray":[2,1]}},
+      paint:{"line-color":"#af391e","line-width":4}},
     {id:"pin-halo",type:"circle",source:"pins",paint:{"circle-radius":8,"circle-color":"#fffaf0","circle-stroke-width":1.25,"circle-stroke-color":"#34435d"}},
     {id:"pins",type:"circle",source:"pins",paint:{"circle-radius":5,"circle-color":statusColor,"circle-stroke-width":1,"circle-stroke-color":strokeColor}},
     {id:"active-pin",type:"circle",source:"pins",filter:["==",["get","id"],""],
@@ -72,7 +77,12 @@ function fit(items, single = false, animate = true) {
   if (!ready) return;
   const bounds = boundsFor(items);
   if (!bounds) return;
-  map.fitBounds(bounds, {padding:root.clientWidth < 500 ? 32 : 46, maxZoom:single ? 18 : 15,
+  const margin = root.clientWidth < 500 ? 32 : 46;
+  const padding = {top:margin, right:margin, bottom:margin, left:margin};
+  if (single && !detail.hidden && matchMedia("(min-width:1050px)").matches) {
+    padding.left = detail.offsetWidth + 32;
+  }
+  map.fitBounds(bounds, {padding, maxZoom:single ? 18 : 15,
     duration:animate && !reduced.matches ? 500 : 0});
 }
 
@@ -99,7 +109,8 @@ function syncList(row, scroll) {
     url.searchParams.delete("parcel"); url.searchParams.delete("building");
     url.searchParams.set(row.key, row.id); url.hash = "dm-detail";
     link.href = url.href;
-    title.textContent = row.title; subtitle.textContent = row.locality;
+    title.textContent = row.title;
+    subtitle.textContent = row.locality + (row.geometry_period === "historical" ? " · hranice 2025" : "");
     link.append(title, subtitle);
     if (row.status) {
       const badge = document.createElement("span"), dot = document.createElement("i");
@@ -121,6 +132,9 @@ function select(id, push = false, move = true, focus = false) {
   if (id) readRecords();
   const row = records?.get(id);
   detail.hidden = !row;
+  const missing = Boolean(row && !row.geometry && !row.pin);
+  stage.hidden = missing;
+  missingLocation.hidden = !missing;
   if (row) {
     const text = (selector, value) => {detail.querySelector(selector).textContent = value || "";};
     text("[data-name]",row.title);
@@ -135,8 +149,10 @@ function select(id, push = false, move = true, focus = false) {
   }
   syncList(row, push || focus);
   if (ready) {
+    if (!missing) map.resize();
     const filter = ["==",["get","id"],row ? row.id : ""];
     map.setFilter("selection",filter); map.setFilter("active-pin",filter);
+    map.setPaintProperty("selection", "line-dasharray", row?.geometry_period === "historical" ? [3,1] : null);
     if (row && move) fit([row],true);
   }
   if (push) {
@@ -218,6 +234,7 @@ clearButton.hidden = false;
 clearButton.addEventListener("click", () => {
   const prior = selectedId();
   select("",true,false);
+  fit(rows);
   (document.querySelector('[data-row="'+CSS.escape(prior)+'"]') || root).focus({preventScroll:true});
 });
 document.querySelector(".dm-list").addEventListener("click", event => {
@@ -225,7 +242,7 @@ document.querySelector(".dm-list").addEventListener("click", event => {
   if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   select(link.dataset.row,true,true,true);
-  if (matchMedia("(max-width:700px)").matches) detail.scrollIntoView({block:"start"});
+  if (matchMedia("(max-width:700px)").matches) root.closest(".dm-map-wrap").scrollIntoView({block:"start"});
 });
 window.addEventListener("popstate", () => {
   const id = selectedId();

@@ -39,6 +39,7 @@
 .tour-kicker > span { width: 2rem; height: 2px; background: var(--tour-orange); }
 .tour-intro h1 { margin: 0; font: 580 clamp(3.2rem, 5.3vw, 6rem)/.97 var(--drf-font-heading); letter-spacing: -.075em; }
 .tour-intro h1 em { display: block; font: italic 500 1.16em/.94 var(--drf-font-editorial); letter-spacing: -.06em; color: #fff3df; }
+.tour-case { margin: 1rem 0 0; color: var(--tour-paper); font-weight: 650; font-variant-numeric: tabular-nums; }
 .tour-summary, .tour-facts { margin: 1.2rem 0 0; color: #f3eadf; font-size: clamp(.94rem,1.2vw,1.09rem); line-height: 1.55; max-width: 36ch; }
 .tour-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; margin-top: 1.4rem; }
 .tour-primary, .tour-link {
@@ -49,6 +50,8 @@
 .tour-primary:hover { background: #ffa782; }
 .tour-link { color: var(--tour-paper); text-decoration: underline; text-underline-offset: .33rem; }
 .tour-actions .icon, .tour-arrow .icon { width: 16px; height: 16px; }
+.hero-map-open { font-size: .79rem; white-space: nowrap; }
+.hero-map-open .icon { width: 14px; height: 14px; }
 .hero-atlas { grid-column: 2; grid-row: 1; min-width: 0; padding-block: clamp(8px,1.2vw,18px) 12px; }
 .hero-map-frame { position: relative; }
 .hero-map-view {
@@ -70,6 +73,8 @@
 .hero-map-parcel:hover path, .hero-map-parcel:focus-visible path {
   fill: #ff9162; fill-opacity: .9; stroke: #fff2da; stroke-width: 2px;
 }
+.hero-map-parcel[data-map-period="historical"] path { stroke-dasharray: 4 2; }
+.hero-history-line { width: 1.15rem; border-top: 2px dashed currentColor; }
 .hero-map-place text {
   font: 620 11px var(--drf-font-body);
   fill: #fffaee; stroke: #14202d; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke;

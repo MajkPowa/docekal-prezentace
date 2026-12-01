@@ -205,3 +205,11 @@
   }
   .mast .header-cta > .icon { display: none; }
 }
+.sale-terms-copy { max-width: 70ch; margin-block: 2rem 3.5rem; }
+.sale-terms-copy p { margin: 0 0 1.25rem; line-height: 1.7; }
+.sale-terms-copy p:first-child { font-size: 1.18rem; font-weight: 650; }
+.sale-terms-copy .button { margin-top: .5rem; }
+@media (min-width: 761px) and (max-width: 900px) {
+  .mast .main-nav { display: none; }
+  .mast .mobile-menu { display: block; }
+}

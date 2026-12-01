@@ -1,4 +1,9 @@
 .dm-shell{padding-block:clamp(2rem,4vw,4.5rem);color:var(--drf-ink,#19253d)}
+.dm-period-key,.dm-period-count,.dm-location-missing{font-size:.875rem;color:var(--drf-muted,#565b67)}
+.dm-period-key{margin:-.45rem 0 1.2rem}.dm-period-key i{display:inline-block;width:1.55rem;vertical-align:middle;border-top:2px dashed currentColor;margin-right:.35rem}
+.dm-period-count,.dm-location-missing{padding:.75rem 1rem;margin:0}.dm-map-stage{position:relative}
+.dm-map-wrap:has(.dm-map-stage[hidden]) .dm-detail{position:static;max-width:none;max-height:none;box-shadow:none}
+@media(max-width:700px){.dm-map-wrap{scroll-margin-top:5rem}.dm-map-wrap:has(.dm-detail:not([hidden])) #docekal-map{height:42svh;min-height:230px}}
 .dm-header{margin-bottom:1.75rem}.dm-header nav,.dm-attribution{font-size:.84rem;color:var(--drf-muted,#565b67)}
 .dm-header nav a,.dm-attribution a,.dm-pager a,.dm-reset{text-decoration:underline;text-underline-offset:.2em}
 .dm-header h1{font-size:clamp(2.4rem,5.1vw,4.7rem);line-height:1.09;margin:.75rem 0}.dm-header p{margin:0;color:var(--drf-muted,#565b67)}

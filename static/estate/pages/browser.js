@@ -248,10 +248,15 @@
     const parcels = visible.filter(row => row.kind === "parcel");
     column.querySelector("header p").textContent = `${parcels.length} parcel · ${visible.length - parcels.length} stavebních celků`;
     const unmapped = parcels.filter(row => !row.geometry).length;
+    const historical = parcels.filter(row => row.geometry_period === "historical").length;
+    document.querySelector(".dm-period-key").hidden = !historical;
+    const periodCount = column.querySelector(".dm-period-count");
+    periodCount.hidden = !historical;
+    periodCount.textContent = `Hranice z atlasu 2026 (${parcels.length - historical - unmapped}) · Historické hranice 2025 (${historical})`;
     const warning = column.querySelector(".dm-unmapped");
     if (warning) {
       warning.hidden = unmapped === 0;
-      warning.textContent = `Počet parcel bez polygonu v atlasu je ${unmapped}. Najdete je v seznamu.`;
+      warning.textContent = `Počet parcel bez ověřené hranice je ${unmapped}. Najdete je v seznamu.`;
     }
     list.replaceChildren();
     for (const row of page.items) {
@@ -259,7 +264,8 @@
       const href = filteredUrl({[row.key]:row.id, strana:page.number}, "dm-detail");
       const choice = link("", href);
       choice.dataset.row = row.id;
-      choice.append(element("strong", row.title), element("small", row.locality + (!row.geometry && !row.pin ? " · bez polygonu" : "")));
+      const locationNote = row.geometry_period === "historical" ? " · hranice 2025" : (!row.geometry && !row.pin ? " · bez polygonu" : "");
+      choice.append(element("strong", row.title), element("small", row.locality + locationNote));
       if (row.status) {
         const label = element("span");
         const dot = element("i", undefined, "dm-dot " + row.status);
